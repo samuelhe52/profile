@@ -56,6 +56,7 @@ const person = {
     <meta property="og:image" content={new URL('/avatar.jpg', site).href} />
     <meta name="twitter:card" content="summary" />
     {!noindex && <script type="application/ld+json" set:html={JSON.stringify(person)} />}
+    <script is:inline src="/analytics.js?v=2" data-token="9892818504a4411f915bdd6a4c98ea41" data-exclude-eu="true" data-cfasync="false" defer></script>
   </head>
   <body>
     <slot />

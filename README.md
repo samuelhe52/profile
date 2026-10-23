@@ -34,6 +34,12 @@ site after publishing a post if the front page should show it.
 
 Deployment notes are kept locally in `DEPLOY.md`, which is not tracked.
 
+Cloudflare Web Analytics is loaded by `public/analytics.js` after `window.load`.
+The existing token, SPA mode and EU exclusion are preserved. Deploy the loader
+before enabling the shared Cloudflare rule that disables automatic injection
+for this hostname. The cutover is documented in the Blog repository
+(`docs/analytics.md`).
+
 ## License
 
 The code is under the [MIT License](LICENSE). The avatar
