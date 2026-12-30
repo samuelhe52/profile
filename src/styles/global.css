@@ -13,6 +13,9 @@
   --sans: 'Instrument Sans Variable', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
   --mono: 'IBM Plex Mono', ui-monospace, 'PingFang SC', monospace;
 
+  /* Paper grain: a tiled fractal-noise texture, faint enough to stay out of the way. */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .45 0 0 0 0 .38 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+
   --gutter: clamp(1.25rem, 5vw, 4rem);
   --measure: 76rem;
   color-scheme: light dark;
@@ -42,14 +45,14 @@ html {
   -webkit-text-size-adjust: 100%;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
+  scroll-behavior: smooth;
 }
 
 body {
   margin: 0;
   min-height: 100vh;
   background-color: var(--paper);
-  /* Paper grain: a tiled fractal-noise texture, faint enough to stay out of the way. */
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .45 0 0 0 0 .38 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-image: var(--grain);
   color: var(--ink);
   font-family: var(--sans);
   font-size: 1.0625rem;
@@ -135,7 +138,7 @@ a {
   grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
   gap: clamp(2rem, 5vw, 5rem);
   align-items: center;
-  padding: clamp(3rem, 8vw, 6.5rem) 0 clamp(3rem, 7vw, 6rem);
+  padding: clamp(3rem, 6vw, 5rem) 0 clamp(3rem, 5vw, 4.5rem);
 }
 
 .wordmark {
@@ -215,31 +218,160 @@ a {
   max-width: 24em;
 }
 
-/* ---------- Sections ---------- */
-
-.block {
-  display: grid;
-  grid-template-columns: 11rem minmax(0, 1fr);
-  gap: 1rem 2rem;
-  padding: 2.75rem 0;
-  border-top: 1px solid var(--rule);
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.75rem;
+  margin: 0 0 1.25rem;
+  padding: 0;
+  list-style: none;
 }
 
-.label {
-  margin: 0.35rem 0 0;
-  font-weight: 500;
-  color: var(--ink-faint);
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
+.links a {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 1.65rem;
+  line-height: 1.3;
+  text-decoration: none;
+  background: linear-gradient(var(--accent), var(--accent)) left 92% / 100% 1px no-repeat;
+  transition: color 0.2s;
 }
 
-.label span {
-  margin-right: 0.75rem;
+.links a:hover {
   color: var(--accent);
 }
 
-.block > :not(.label) {
-  grid-column: 2;
+:lang(zh-Hans) .links a {
+  font-style: normal;
+  font-size: 1.45rem;
+}
+
+/* ---------- Section tabs ---------- */
+
+/* Sits under the hero and never leaves the screen: it waits at the bottom edge if
+   the hero is taller than the window, and stays at the top once scrolled past. */
+.tabs {
+  position: sticky;
+  top: 0;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  align-items: stretch;
+  gap: 2.5rem;
+  border-block: 1px solid var(--rule);
+  background: var(--grain) var(--paper);
+}
+
+.tab {
+  margin-bottom: -1px;
+  padding: 0.7rem 0 0.6rem;
+  border-bottom: 3px solid transparent;
+  font-family: var(--serif);
+  font-size: clamp(1.6rem, 2.6vw, 2rem);
+  line-height: 1.2;
+  text-decoration: none;
+  transition:
+    color 0.2s,
+    border-color 0.2s;
+}
+
+.tab .mono {
+  margin-right: 0.5rem;
+  color: var(--accent);
+  vertical-align: 0.35em;
+}
+
+.tab:hover,
+.tab[aria-current] {
+  color: var(--accent);
+}
+
+.tab[aria-current] {
+  border-color: var(--seal);
+}
+
+.to-top {
+  align-self: center;
+  margin-left: auto;
+  color: var(--ink-faint);
+  text-decoration: none;
+}
+
+.to-top:hover {
+  color: var(--accent);
+}
+
+/* ---------- Panels ---------- */
+
+.panel {
+  /* Tall enough that switching to the shorter panel doesn't move the tabs. */
+  min-height: calc(100svh - 12rem);
+  padding: 2rem 0 2.75rem;
+  /* Keeps direct links and Back from landing with the first row under the tabs. */
+  scroll-margin-top: 3.4rem;
+}
+
+@media (scripting: enabled) {
+  .panel:not([data-current]) {
+    display: none;
+  }
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* On wide screens the profile stays put on the left while the tabs and their
+   content take the right. Below that, .content adds no box of its own, so the
+   tabs can stick across the hero too. */
+.content {
+  display: contents;
+}
+
+@media (min-width: 1000px) {
+  main {
+    display: grid;
+    grid-template-columns: clamp(20rem, 30vw, 24rem) minmax(0, 1fr);
+    gap: clamp(3rem, 6vw, 6rem);
+  }
+
+  .top {
+    padding: 1.1rem 0;
+  }
+
+  .hero {
+    position: sticky;
+    top: 0;
+    align-self: start;
+    grid-template-columns: 1fr;
+    gap: 2rem;
+    padding: 2rem 0;
+  }
+
+  .wordmark {
+    font-size: min(10rem, 12vw, 19vh);
+  }
+
+  .avatar {
+    width: 6rem;
+  }
+
+  .content {
+    display: block;
+  }
+
+  .panel {
+    scroll-margin-top: 9rem;
+  }
+
+  .tabs {
+    border-top: 0;
+  }
 }
 
 /* ---------- Works ---------- */
@@ -421,37 +553,6 @@ a {
   color: var(--accent);
 }
 
-/* ---------- Elsewhere ---------- */
-
-.elsewhere {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 2.5rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.elsewhere a {
-  font-family: var(--serif);
-  font-style: italic;
-  font-size: clamp(1.75rem, 3.4vw, 2.4rem);
-  text-decoration: none;
-  background: linear-gradient(var(--rule), var(--rule)) left 88% / 100% 1px no-repeat;
-  transition:
-    color 0.2s,
-    background-image 0.2s;
-}
-
-.elsewhere a:hover {
-  color: var(--accent);
-  background-image: linear-gradient(var(--accent), var(--accent));
-}
-
-:lang(zh-Hans) .elsewhere a {
-  font-style: normal;
-}
-
 /* ---------- Footer ---------- */
 
 .colophon {
@@ -515,7 +616,6 @@ a {
 .d4 { --d: 4; }
 .d5 { --d: 5; }
 .d6 { --d: 6; }
-.d7 { --d: 7; }
 
 @keyframes rise {
   from {
@@ -525,6 +625,10 @@ a {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
   *,
   *::before,
   *::after {
@@ -538,11 +642,18 @@ a {
 @media (max-width: 760px) {
   .hero {
     grid-template-columns: 1fr;
+    gap: 1.5rem;
     align-items: start;
+    padding: 1.75rem 0 2rem;
+  }
+
+  .top {
+    padding: 1rem 0;
   }
 
   .id {
     gap: 1.25rem;
+    margin-bottom: 1.4rem;
   }
 
   .avatar {
@@ -552,14 +663,6 @@ a {
       0.4rem 0.4rem 0 var(--seal);
   }
 
-
-  .block {
-    grid-template-columns: 1fr;
-  }
-
-  .block > :not(.label) {
-    grid-column: 1;
-  }
 
   .work {
     grid-template-columns: 2rem minmax(0, 1fr);

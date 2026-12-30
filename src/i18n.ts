@@ -23,7 +23,10 @@ export interface Strings {
   intro: string[];
   switchLabel: string;
   switchHref: string;
-  sections: { works: string; writing: string; elsewhere: string };
+  navLabel: string;
+  linksLabel: string;
+  backToTop: string;
+  sections: { works: string; writing: string };
   works: Work[];
   writing: { allPosts: string; empty: string; feed: string };
   blogHref: string;
@@ -53,7 +56,10 @@ export const strings: Record<Lang, Strings> = {
     ],
     switchLabel: '中文',
     switchHref: '/zh/',
-    sections: { works: 'Works', writing: 'Writing', elsewhere: 'Elsewhere' },
+    navLabel: 'Sections',
+    linksLabel: 'Links',
+    backToTop: 'Top',
+    sections: { works: 'Works', writing: 'Writing' },
     works: [
       {
         name: 'AniShelf',
@@ -175,7 +181,10 @@ export const strings: Record<Lang, Strings> = {
     ],
     switchLabel: 'English',
     switchHref: '/',
-    sections: { works: '作品', writing: '文章', elsewhere: '链接' },
+    navLabel: '页内导航',
+    linksLabel: '链接',
+    backToTop: '顶部',
+    sections: { works: '作品', writing: '文章' },
     works: [
       {
         name: 'AniShelf',
