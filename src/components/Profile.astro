@@ -1,7 +1,7 @@
 ---
 import { REPO, strings, type Lang } from '../i18n';
 import { Picture } from 'astro:assets';
-import { latestPosts } from '../lib/posts';
+import { isoDate, blogPosts } from '../lib/posts';
 import avatar from '../assets/avatar.jpg';
 
 interface Props {
@@ -10,8 +10,7 @@ interface Props {
 
 const { lang } = Astro.props;
 const t = strings[lang];
-const posts = await latestPosts(lang);
-const isoDate = (d: Date) => d.toISOString().slice(0, 10);
+const posts = await blogPosts(lang);
 const pad = (n: number) => String(n).padStart(2, '0');
 const external = (href: string) => !href.startsWith('mailto:');
 ---
@@ -90,24 +89,21 @@ const external = (href: string) => !href.startsWith('mailto:');
 
     <section class="block rise d5" aria-labelledby="writing">
       <h2 class="label mono" id="writing"><span>§2</span>{t.sections.writing}</h2>
-      {
-        posts.length > 0 ? (
-          <ol class="posts">
-            {posts.map((p) => (
-              <li>
-                <time class="mono" datetime={isoDate(p.date)}>
-                  {isoDate(p.date)}
-                </time>
-                <a href={p.href}>
-                  <span>{p.title}</span>
-                </a>
-              </li>
-            ))}
-          </ol>
-        ) : (
-          <p class="empty">{t.writing.empty}</p>
-        )
-      }
+      <ol class="posts" data-feed={`/feeds/${lang}.xml`}>
+        {
+          posts.map((p) => (
+            <li>
+              <time class="mono" datetime={isoDate(p.date)}>
+                {isoDate(p.date)}
+              </time>
+              <a href={p.href}>
+                <span>{p.title}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+      {posts.length === 0 && <p class="empty">{t.writing.empty}</p>}
       <p class="more mono">
         <a href={t.blogHref}>{t.writing.allPosts} →</a>
         <a href={t.feedHref}>{t.writing.feed}</a>
@@ -135,3 +131,36 @@ const external = (href: string) => !href.startsWith('mailto:');
     <p>{t.colophon.built} · <a href={REPO} rel="noopener">{t.colophon.source}</a></p>
   </footer>
 </div>
+
+<script>
+  import { isoDate, parseFeed, type Post } from '../lib/posts';
+
+  // The built list is as old as the last deployment. Replace it with the feed's
+  // current posts, and leave it alone if the feed can't be read.
+  const list = document.querySelector<HTMLOListElement>('.posts[data-feed]');
+
+  function item({ title, href, date }: Post) {
+    const li = document.createElement('li');
+    const time = document.createElement('time');
+    time.className = 'mono';
+    time.dateTime = time.textContent = isoDate(date);
+    const link = document.createElement('a');
+    link.href = href;
+    const span = document.createElement('span');
+    span.textContent = title;
+    link.append(span);
+    li.append(time, link);
+    return li;
+  }
+
+  async function refresh(list: HTMLOListElement) {
+    const res = await fetch(list.dataset.feed!);
+    if (!res.ok) return;
+    const posts = parseFeed(await res.text());
+    if (posts.length === 0) return;
+    list.replaceChildren(...posts.map(item));
+    document.querySelector('.empty')?.remove();
+  }
+
+  if (list) refresh(list).catch(() => {});
+</script>
