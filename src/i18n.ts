@@ -59,7 +59,7 @@ export const strings: Record<Lang, Strings> = {
     navLabel: 'Sections',
     linksLabel: 'Links',
     backToTop: 'Top',
-    sections: { works: 'Works', writing: 'Writing' },
+    sections: { works: 'Projects', writing: 'Writing' },
     works: [
       {
         name: 'AniShelf',
@@ -107,13 +107,6 @@ export const strings: Record<Lang, Strings> = {
         links: [
           { label: 'Download', href: `${GITHUB}/Tidemark/releases/latest` },
         ],
-      },
-      {
-        name: 'FlClash for iOS',
-        kind: 'iPhone',
-        description: 'An iOS port of FlClash, the open-source multi-platform proxy client.',
-        href: `${GITHUB}/FlClash-iOS`,
-        links: [],
       },
       {
         name: 'SubjectFrame',
@@ -184,7 +177,7 @@ export const strings: Record<Lang, Strings> = {
     navLabel: '页内导航',
     linksLabel: '链接',
     backToTop: '顶部',
-    sections: { works: '作品', writing: '文章' },
+    sections: { works: '项目', writing: '文章' },
     works: [
       {
         name: 'AniShelf',
@@ -232,13 +225,6 @@ export const strings: Record<Lang, Strings> = {
         links: [
           { label: '下载', href: `${GITHUB}/Tidemark/releases/latest` },
         ],
-      },
-      {
-        name: 'FlClash for iOS',
-        kind: 'iPhone',
-        description: '开源多平台代理客户端 FlClash 的 iOS 移植版。',
-        href: `${GITHUB}/FlClash-iOS`,
-        links: [],
       },
       {
         name: 'SubjectFrame',
